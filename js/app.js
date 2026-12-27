@@ -7,6 +7,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // 講義モード（lecture.js）との接続。lab.demo = 自動操作の途中、lab.fast = 早送りの途中
+  const lab = window.Lab = { demo: false, fast: false, QUIZ: {} };
+
   // ================================================================ テーマ
   const themeBtns = all('[data-theme-btn]');
   function applyTheme(t) {
@@ -28,8 +31,9 @@
     $('nextCh').disabled = n === chapters.length - 1;
     $('chPos').textContent = (n + 1) + ' / ' + chapters.length;
     history.replaceState(null, '', '#ch' + n);
-    $('scroller').scrollTop = 0;
-    navBtns[n].scrollIntoView({ inline: 'center', block: 'nearest' });
+    $('scroller').scrollTop = 0; window.scrollTo(0, 0); // 狭い画面では、ページ自体がスクロールする
+    const nav = navBtns[n].parentElement;
+    nav.scrollLeft = navBtns[n].offsetLeft - (nav.clientWidth - navBtns[n].offsetWidth) / 2;
     if (n === 2) renderFlow(); // 文字幅は表示中でないと測れない
   }
   navBtns.forEach((b, i) => b.addEventListener('click', () => showChapter(i)));
@@ -47,6 +51,7 @@
   // [問い, 選択肢, 正解の番号, 正解のときの説明, 不正解のときのヒント]
   function quiz(id, items) {
     const root = $(id);
+    lab.QUIZ[id] = items;
     root.innerHTML = items.map(([q, opts], i) => `<div class="case" data-c="${i}"><b>${q}</b>
       <div class="row">${opts.map((o, j) => `<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="exp" aria-live="polite" hidden></p></div>`).join('');
     root.addEventListener('click', (e) => {
@@ -128,7 +133,7 @@
   $('planLedger').addEventListener('click', (e) => {
     const b = e.target.closest('#planReveal'); if (!b) return;
     renderSecret(b.getAttribute('aria-pressed') !== 'true');
-    $('planReveal').focus({ preventScroll: true });
+    if (!lab.demo) $('planReveal').focus({ preventScroll: true });
   });
   function setPlan(p) {
     plan = p;
@@ -280,7 +285,7 @@
   $('dots').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     step = +b.dataset.i; renderFlow();
-    $('dots').children[step].focus({ preventScroll: true });
+    if (!lab.demo) $('dots').children[step].focus({ preventScroll: true });
   });
   $('stepPrev').addEventListener('click', () => { step--; renderFlow(); });
   $('stepNext').addEventListener('click', () => {
@@ -345,18 +350,18 @@
     $('atkCode').innerHTML = mark(x[guard].code);
     $('atkLog').innerHTML = $('atkOut').innerHTML = '';
   }
-  $('atkPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { atk = +b.dataset.atk; guard = 'weak'; renderAtk(); } });
+  $('atkPick').addEventListener('click', (e) => { const b = e.target.closest('[data-atk]'); if (b) { atk = +b.dataset.atk; guard = 'weak'; renderAtk(); } });
   $('atkGuard').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     guard = b.dataset.guard; renderAtk();
-    document.querySelector(`[data-guard="${guard}"]`).focus({ preventScroll: true });
+    if (!lab.demo) document.querySelector(`[data-guard="${guard}"]`).focus({ preventScroll: true });
   });
   $('atkRun').addEventListener('click', async () => {
-    const { steps, out } = ATTACKS[atk][guard], my = ++atkRun;
+    const { steps, out } = ATTACKS[atk][guard], my = ++atkRun, fast = lab.fast;
     $('atkLog').innerHTML = $('atkOut').innerHTML = '';
     for (const [[k, name], text] of steps) {
       $('atkLog').insertAdjacentHTML('beforeend', `<li class="by-${k}"><b class="${k}-c">${name}</b>：${text}</li>`);
-      if (!calm.matches) await new Promise((r) => setTimeout(r, 1200));
+      if (!calm.matches && !fast) await new Promise((r) => setTimeout(r, 1200));
       if (my !== atkRun) return; // 途中で切り替えられたら止める
     }
     $('atkOut').innerHTML = result(guard === 'weak' ? 'bad' : 'good', ...out);
@@ -425,6 +430,25 @@ Order order(@PathVariable Long id, Principal user) {
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 }`],
   ].map(([t, src]) => `<h4>${t}</h4><pre class="http">${mark(src)}</pre>`).join('');
+
+  // ================================================================ 講義モードとの接続
+  Object.assign(lab, {
+    showChapter,
+    chapter: () => current,
+    resetChat() { sent.length = 0; renderChat(); },
+    plan: () => plan,
+    setPlan,
+    flow: () => ({ mode, step }),
+    setFlow(m, i) { mode = m; step = i; renderFlow(); },
+    atk: () => ({ i: atk, guard }),
+    setAtk(i, g) { atk = i; guard = g; renderAtk(); },
+    setEnd,
+    clearQuiz(id) {
+      all('#' + id + ' .case').forEach((c) => { all('button', c).forEach((b) => b.classList.remove('correct', 'wrong')); c.querySelector('.exp').hidden = true; });
+    },
+    // 講義をやめて自習に戻るとき、講義が答えたクイズを消して、自分で解けるようにする
+    leave() { Object.keys(lab.QUIZ).forEach(lab.clearQuiz); },
+  });
 
   // ================================================================ 起動
   applyTheme(document.documentElement.getAttribute('data-theme') || 'light');

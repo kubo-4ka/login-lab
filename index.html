@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ログインラボ">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/lecture.css">
 <script>
   // テーマを描画前に適用（ちらつき防止）
   (function () {
@@ -22,6 +23,7 @@
 </script>
 </head>
 <body>
+<div class="topbar" id="topbar">
 <header class="app-header">
   <div class="brand">
     <img src="icons/icon.svg" alt="" class="brand-icon" width="32" height="32">
@@ -29,6 +31,14 @@
       <h1>ログインラボ</h1>
       <p class="sub">Webアプリにおけるログインとは？</p>
     </div>
+  </div>
+  <div class="lec-tools">
+    <div class="theme-switch mode-switch" role="radiogroup" aria-label="学習モード">
+      <button type="button" data-lec-mode="self" role="radio" aria-checked="true">自習</button>
+      <button type="button" data-lec-mode="auto" role="radio" aria-checked="false">講義<span class="lng">モード</span>（全自動）</button>
+      <button type="button" data-lec-mode="manual" role="radio" aria-checked="false">講義<span class="lng">モード</span>（手動あり）</button>
+    </div>
+    <button type="button" class="lec-icon" data-lec-open="settings" aria-label="音声の設定" title="音声の設定">🔊<span class="lng"> 音声設定</span></button>
   </div>
   <div class="theme-switch" role="radiogroup" aria-label="テーマ">
     <button type="button" data-theme-btn="light" role="radio">ライト</button>
@@ -38,21 +48,22 @@
 </header>
 
 <nav class="chapters" aria-label="章">
-  <button type="button"><span class="num">0</span><span class="lbl">場面設定</span></button>
-  <button type="button"><span class="num">1</span><span class="lbl">どうやって覚える？</span></button>
-  <button type="button"><span class="num">2</span><span class="lbl">ログインの全体</span></button>
-  <button type="button"><span class="num">3</span><span class="lbl">マロリーになる</span></button>
-  <button type="button"><span class="num">4</span><span class="lbl">終わり方と、これから</span></button>
-  <button type="button"><span class="num">✓</span><span class="lbl">まとめ</span></button>
+  <button type="button" data-ch="0"><span class="num">0</span><span class="lbl">場面設定</span></button>
+  <button type="button" data-ch="1"><span class="num">1</span><span class="lbl">どうやって覚える？</span></button>
+  <button type="button" data-ch="2"><span class="num">2</span><span class="lbl">ログインの全体</span></button>
+  <button type="button" data-ch="3"><span class="num">3</span><span class="lbl">マロリーになる</span></button>
+  <button type="button" data-ch="4"><span class="num">4</span><span class="lbl">終わり方と、これから</span></button>
+  <button type="button" data-ch="5"><span class="num">✓</span><span class="lbl">まとめ</span></button>
 </nav>
+</div>
 
 <div class="scroller" id="scroller" tabindex="-1">
 <main>
 <!-- ============================================================ 0 -->
-<section class="chapter" hidden>
+<section class="chapter" data-lec="ch0" hidden>
   <h2><span class="chip">第0章</span>場面設定：HTTPは、あなたを覚えていない</h2>
 
-  <div class="card">
+  <div class="card" data-lec="cast">
     <div class="cast">
       <div class="person alice"><div class="avatar">A</div><b>アリス</b><small>会員<br>ブラウザを使う人</small></div>
       <div class="person bob"><div class="avatar">B</div><b>ボブ</b><small>写真プリントのWebアプリ<br>＝<b>自分たち</b></small></div>
@@ -63,7 +74,7 @@
     <p>ところで、「許可をもらう」とは言いますが、「ログインを<b>もらう</b>」とは言いません。<b>では、ログインとは何でしょう？</b>　今日はこれを、自分の言葉で言えるようになるのがゴールです。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="chat">
     <h3>0-1. 忘れっぽいHTTPを体験する</h3>
     <p>ブラウザとアプリは<b>HTTP</b>という決まりで会話します。もともとは文書を運ぶためのもので、「<b>ください</b>（リクエスト）」と「<b>どうぞ</b>（レスポンス）」の1往復で話が終わります。</p>
     <p>何の工夫もないアプリで、上から順に押してみてください。</p>
@@ -84,7 +95,7 @@
     </details>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="terms">
     <h3>0-2. 今日の用語は5つだけ</h3>
     <dl class="terms">
       <div><dt>ステートレス</dt><dd>前のやり取りを<b>覚えていない</b>こと</dd></div>
@@ -97,17 +108,17 @@
     <p class="note">いま全部分からなくても大丈夫です。このあと1つずつ動かします。</p>
   </div>
 
-  <div class="card date-card">
+  <div class="card date-card" data-lec="date">
     <b>📅 2026年12月時点の情報をもとにした学習用アプリです。</b>
     <p class="note">全体像をつかむため、細かい仕組みは省いたり単純にしたりしています。登場するサービスや通信はすべて架空で、外部には何も送りません。実際の開発では、使うフレームワークの公式資料を確認してください。</p>
   </div>
 </section>
 
 <!-- ============================================================ 1 -->
-<section class="chapter" hidden>
+<section class="chapter" data-lec="ch1" hidden>
   <h2><span class="chip">第1章</span>どうやって、アリスだと覚えておく？</h2>
 
-  <div class="card">
+  <div class="card" data-lec="plan">
     <h3>1-1. ボブの4つの案を、マロリーとして試す</h3>
     <p>HTTPが覚えてくれないなら、<b>リクエストのたびに、誰なのか分かるものを付けてもらう</b>しかありません。何を付けてもらえばよいでしょう？</p>
     <div class="seg plans" role="group" aria-label="ボブの案">
@@ -135,7 +146,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="what">
     <h3>1-2. ログインとは、結局何だった？</h3>
     <p>案4が、いまも広く使われている形です。<b>ブラウザには意味のない番号だけ</b>を渡し、「その番号は誰か」は<b>アプリの台帳</b>に書いておきます。</p>
     <div class="three">
@@ -164,10 +175,10 @@
 </section>
 
 <!-- ============================================================ 2 -->
-<section class="chapter" hidden>
+<section class="chapter" data-lec="ch2" hidden>
   <h2><span class="chip">第2章</span>ログインの全体を、1歩ずつ動かす</h2>
 
-  <div class="card">
+  <div class="card" data-lec="flow">
     <h3>2-1. ログインからログアウトまで</h3>
     <div class="seg" role="group" aria-label="ログインの方法">
       <button type="button" data-mode="pw">従来：パスワード</button>
@@ -197,7 +208,7 @@
     </details>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="who">
     <h3>2-2. 誰が、何をもって判断している？</h3>
     <div class="table-scroll">
     <table class="data era">
@@ -214,23 +225,23 @@
     <p>ブラウザは「アリスかどうか」を知りません。条件に合えば、番号札を<b>機械的に付ける</b>だけです。ここが、次の章で狙われます。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="quiz2c">
     <h3>確認クイズ：これは誰の仕事？</h3>
     <div id="quiz2"></div>
   </div>
 </section>
 
 <!-- ============================================================ 3 -->
-<section class="chapter" hidden>
+<section class="chapter" data-lec="ch3" hidden>
   <h2><span class="chip">第3章</span>マロリーになる：番号札を狙う</h2>
 
-  <div class="card">
+  <div class="card" data-lec="pick">
     <p>番号札を持っている人は、<b>ボブからはアリスに見えます</b>。だからマロリーは、パスワードを破るより番号札を狙います。</p>
     <h4>どの手口を試しますか？</h4>
     <div class="roles" id="atkPick" role="group" aria-label="攻撃の種類"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="atk">
     <h3 id="atkTitle"></h3>
     <p id="atkIntro"></p>
     <p><b>ボブは、どうしていますか？</b></p>
@@ -241,7 +252,7 @@
     <div id="atkOut" aria-live="polite"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="ways">
     <h3>4つの手口と、守り方</h3>
     <div class="table-scroll">
     <table class="data">
@@ -257,17 +268,17 @@
     <p class="note">⚠️ 試すのは、自分たちの開発環境だけにしましょう。実在のサービスで許可なく試すと、不正アクセスになるおそれがあります。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="quiz3c">
     <h3>確認クイズ</h3>
     <div id="quiz3"></div>
   </div>
 </section>
 
 <!-- ============================================================ 4 -->
-<section class="chapter" hidden>
+<section class="chapter" data-lec="ch4" hidden>
   <h2><span class="chip">第4章</span>ログインの終わり方と、これから</h2>
 
-  <div class="card">
+  <div class="card" data-lec="end">
     <h3>4-1. ログアウトしたら、本当に終わる？</h3>
     <p>アリスはログイン中です。ただし、<b class="mallory-c">マロリーが番号札の控えを持っています</b>。どの操作なら、マロリーを締め出せるでしょう？</p>
     <div class="row" id="endBtns">
@@ -281,7 +292,7 @@
     <p>ログイン状態の本体は、ブラウザではなく<b>ボブの台帳</b>にあります。だから、<b>終わらせる責任もボブ</b>にあります。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="era">
     <h3>4-2. 従来のログイン、最近のログイン</h3>
     <div class="table-scroll">
     <table class="data">
@@ -330,7 +341,7 @@
     </details>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="again">
     <h3>4-3. ログイン中でも、もう一度確かめる</h3>
     <p>台帳が教えてくれるのは「<b>さっき</b>確かめた人の番号札が届いた」ことだけです。<b>いま</b>画面の前にいるのが本人とは限りません。</p>
     <p>そこで、パスワードの変更や支払いなど、取り返しのつきにくい操作の前には、<b>もう一度「① 確かめる」</b>をします。買い物サイトなどで、ログイン中なのにまたパスワードを聞かれるのは、このためです。</p>
@@ -338,14 +349,14 @@
 </section>
 
 <!-- ============================================================ まとめ -->
-<section class="chapter" hidden>
+<section class="chapter" data-lec="ch5" hidden>
   <h2><span class="chip">まとめ</span>今日、持ち帰ってほしいこと</h2>
 
-  <div class="card takeaway">
+  <div class="card takeaway" data-lec="takeaway">
     <p>ログインとは、<br><b>確かめて、覚えて、毎回思い出す</b>こと。<br>覚えているのはHTTPではなく、自分たちのアプリ。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="summary">
     <ol class="summary">
       <li><b>HTTPは覚えていない</b>。だから、アプリが<b>番号札</b>（Cookieに入れたセッションID）を渡し、ブラウザに毎回付けてもらう。</li>
       <li><b>「その番号は誰か」は、アプリの台帳にある</b>。ブラウザに書いた名前は信用しない。</li>
@@ -355,7 +366,7 @@
     </ol>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="check">
     <h3>自分のシステムで確かめるリスト</h3>
     <ul class="checklist" id="checklist">
       <li><label><input type="checkbox"> ログイン状態の台帳がどこにあるか、説明できる</label></li>
@@ -368,7 +379,7 @@
     <p class="note">Cookieは、ブラウザの開発者ツール（F12）の「アプリケーション」や「ストレージ」で見られます。チェックはこのブラウザの中だけに保存されます。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="def">
     <h3>巻末1：公式の定義では、どう言っている？</h3>
     <details class="aside">
       <summary>RFCなどの一般的な定義（今日の言葉との対応）</summary>
@@ -391,7 +402,7 @@
     </details>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="inc">
     <h3>巻末2：実際に起きたこと</h3>
     <details class="aside">
       <summary>番号札を盗まれた例と、入口で防げた例（2件）</summary>
@@ -410,7 +421,7 @@
     </details>
   </div>
 
-  <div class="card">
+  <div class="card" data-lec="spr">
     <h3>巻末3：実装するとどうなる？</h3>
     <details class="aside">
       <summary>Springで作る場合の考え方とソースのイメージ</summary>
@@ -436,11 +447,66 @@
 </main>
 </div>
 
+<!-- ============================================================ 講義モード -->
+<section class="lec-bar" id="lecBar" aria-label="講義の操作" hidden>
+  <div class="lec-pos">
+    <span id="lecTitle"></span>
+    <input type="range" id="lecSeek" min="0" value="0" step="1" aria-label="講義の再生位置">
+    <span id="lecTime"></span>
+  </div>
+  <div class="lec-main">
+    <div class="lec-caption" id="lecCaption"></div>
+    <div class="lec-actions" id="lecActions" hidden></div>
+  </div>
+  <div class="lec-ctrl">
+    <button type="button" id="lecPrevSec" aria-label="前の項目へ" title="前の項目へ">⏮</button>
+    <button type="button" id="lecPrev" aria-label="1つ戻る" title="1つ戻る（←）">◀◀</button>
+    <button type="button" id="lecPlay" class="primary">▶ 再生</button>
+    <button type="button" id="lecNext" aria-label="1つ進む" title="1つ進む（→）">▶▶</button>
+    <button type="button" id="lecNextSec" aria-label="次の項目へ" title="次の項目へ">⏭</button>
+    <button type="button" id="lecToc" data-lec-open="toc">目次</button>
+    <label class="lec-rate">速さ <select id="lecRateQuick" aria-label="読み上げの速さ"></select></label>
+    <button type="button" id="lecFollow" hidden>📍 説明中の場所へ</button>
+  </div>
+</section>
+
+<dialog class="lec-dialog" id="lecSettings" aria-labelledby="lecSettingsTitle">
+  <h3 id="lecSettingsTitle">🔊 音声の設定</h3>
+  <p class="note" id="lecVoiceNote" hidden></p>
+  <label class="lec-field">声
+    <select id="lecVoice"></select>
+  </label>
+  <label class="lec-field"><span>速さ <b id="lecRateLbl"></b></span>
+    <input type="range" id="lecRate" min="0.9" max="1.4" step="0.1">
+  </label>
+  <label class="lec-field"><span>声の高さ <b id="lecPitchLbl"></b></span>
+    <input type="range" id="lecPitch" min="0.5" max="1.5" step="0.1">
+  </label>
+  <label class="lec-field"><span>音量 <b id="lecVolumeLbl"></b></span>
+    <input type="range" id="lecVolume" min="0" max="1" step="0.1">
+  </label>
+  <button type="button" id="lecTest">この声で試し聞き</button>
+  <label class="lec-check"><input type="checkbox" id="lecMute"> 音声を使わず、字幕だけで進める</label>
+  <label class="lec-check"><input type="checkbox" id="lecZoom"> 画面に合わせて自動で拡大・縮小する</label>
+  <label class="lec-check"><input type="checkbox" id="lecDim"> 説明している場所以外を少し暗くする</label>
+  <p class="note">選べる声は、お使いの端末とブラウザに入っているものです。声によっては、読み上げにインターネット接続が必要です。自動の読み上げなので、読み間違いが混じることがあります。正しくは画面の文章をご覧ください。</p>
+  <div class="row"><button type="button" id="lecReset" class="ghost">初期設定に戻す</button><button type="button" class="primary" data-lec-close>閉じる</button></div>
+</dialog>
+
+<dialog class="lec-dialog" id="lecTocDialog" aria-labelledby="lecTocTitle">
+  <h3 id="lecTocTitle">講義の目次</h3>
+  <p class="note">選んだ項目から講義が始まります。</p>
+  <div id="lecTocList"></div>
+  <div class="row"><button type="button" class="primary" data-lec-close>閉じる</button></div>
+</dialog>
+
 <footer class="pager">
   <button type="button" id="prevCh">← 前の章</button>
   <span id="chPos"></span>
   <button type="button" id="nextCh">次の章 →</button>
 </footer>
 <script src="js/app.js"></script>
+<script src="js/lecture-script.js"></script>
+<script src="js/lecture.js"></script>
 </body>
 </html>

@@ -1,12 +1,15 @@
 // ログインラボ Service Worker（オフライン対応）
 const PREFIX = 'loginlab-'; // 同じドメインにある別アプリのキャッシュには触らない
-const CACHE = 'loginlab-v1';
+const CACHE = 'loginlab-v2';
 const ASSETS = [
   './',
   './index.html',
   './presenter.html',
   './css/style.css',
+  './css/lecture.css',
   './js/app.js',
+  './js/lecture-script.js',
+  './js/lecture.js',
   './js/presenter.js',
   './manifest.webmanifest',
   './icons/icon.svg',
