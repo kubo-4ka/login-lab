@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ログインラボ — Webアプリにおけるログインとは？</title>
+<meta name="description" content="忘れっぽいHTTPの上で、誰が何をもってログインを判断しているのかを、動かしながら学ぶ勉強会用アプリ">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ログインラボ">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // テーマを描画前に適用（ちらつき防止）
+  (function () {
+    try {
+      var t = localStorage.getItem('loginlab-theme');
+      if (t === 'light' || t === 'middle' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <img src="icons/icon.svg" alt="" class="brand-icon" width="32" height="32">
+    <div>
+      <h1>ログインラボ</h1>
+      <p class="sub">Webアプリにおけるログインとは？</p>
+    </div>
+  </div>
+  <div class="theme-switch" role="radiogroup" aria-label="テーマ">
+    <button type="button" data-theme-btn="light" role="radio">ライト</button>
+    <button type="button" data-theme-btn="middle" role="radio">ミドル</button>
+    <button type="button" data-theme-btn="dark" role="radio">ダーク</button>
+  </div>
+</header>
+
+<nav class="chapters" aria-label="章">
+  <button type="button"><span class="num">0</span><span class="lbl">場面設定</span></button>
+  <button type="button"><span class="num">1</span><span class="lbl">どうやって覚える？</span></button>
+  <button type="button"><span class="num">2</span><span class="lbl">ログインの全体</span></button>
+  <button type="button"><span class="num">3</span><span class="lbl">マロリーになる</span></button>
+  <button type="button"><span class="num">4</span><span class="lbl">終わり方と、これから</span></button>
+  <button type="button"><span class="num">✓</span><span class="lbl">まとめ</span></button>
+</nav>
+
+<div class="scroller" id="scroller" tabindex="-1">
+<main>
+<!-- ============================================================ 0 -->
+<section class="chapter" hidden>
+  <h2><span class="chip">第0章</span>場面設定：HTTPは、あなたを覚えていない</h2>
+
+  <div class="card">
+    <div class="cast">
+      <div class="person alice"><div class="avatar">A</div><b>アリス</b><small>会員<br>ブラウザを使う人</small></div>
+      <div class="person bob"><div class="avatar">B</div><b>ボブ</b><small>写真プリントのWebアプリ<br>＝<b>自分たち</b></small></div>
+      <div class="person mallory"><div class="avatar">M</div><b>マロリー</b><small>攻撃者<br>でも、会員登録はできる</small></div>
+    </div>
+    <p><b class="alice-c">アリス</b>は、<b class="bob-c">ボブ</b>のWebアプリで写真プリントを注文しました。やりたいことは、とても普通のことです。</p>
+    <div class="callout"><b>🎯 やりたいこと</b><br>アリスは、一度ログインしたら、<b>そのあとずっとアリスとして</b>自分の注文を見たい。<br>ボブは、アリスの注文を<b>アリスにだけ</b>見せたい。</div>
+    <p>ところで、「許可をもらう」とは言いますが、「ログインを<b>もらう</b>」とは言いません。<b>では、ログインとは何でしょう？</b>　今日はこれを、自分の言葉で言えるようになるのがゴールです。</p>
+  </div>
+
+  <div class="card">
+    <h3>0-1. 忘れっぽいHTTPを体験する</h3>
+    <p>ブラウザとアプリは<b>HTTP</b>という決まりで会話します。もともとは文書を運ぶためのもので、「<b>ください</b>（リクエスト）」と「<b>どうぞ</b>（レスポンス）」の1往復で話が終わります。</p>
+    <p>何の工夫もないアプリで、上から順に押してみてください。</p>
+    <div class="row">
+      <button type="button" data-req="login">① ログインする</button>
+      <button type="button" data-req="orders">② 自分の注文を見る</button>
+      <button type="button" class="ghost" data-req="clear">消す</button>
+    </div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div id="chatEnd" aria-live="polite"></div>
+    <details class="aside">
+      <summary>もっと知りたい人へ：仕様書にはどう書いてある？</summary>
+      <p>HTTPの仕様書（RFC 9110）は、HTTPをこう定めています。</p>
+      <blockquote>HTTP is defined as a stateless protocol<cite><a href="https://www.rfc-editor.org/rfc/rfc9110#section-3.3" target="_blank" rel="noopener">RFC 9110 3.3節</a></cite></blockquote>
+      <p><b>ステートレス</b>＝状態を持たない。1つ1つのリクエストは、<b>それだけを見て意味が分かる</b>ように作る、という意味です。</p>
+      <p>同じ節では、同じ接続で届いた2つのリクエストでも、原則として<b>同じ相手からだと決めつけてはいけない</b>、とも定めています。</p>
+      <p class="note">不便に見えますが、長所でもあります。どのサーバーが受け取っても返事ができるので、台数を増やして分担しやすくなります。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>0-2. 今日の用語は5つだけ</h3>
+    <dl class="terms">
+      <div><dt>ステートレス</dt><dd>前のやり取りを<b>覚えていない</b>こと</dd></div>
+      <div><dt>Cookie</dt><dd>アプリがブラウザに預ける小さなメモ。ブラウザが<b>次から自動で付けて送る</b></dd></div>
+      <div><dt>セッション</dt><dd>ここでは、ログインしてから、ログアウトか期限切れで終わるまでの<b>ひと続きの利用</b></dd></div>
+      <div><dt>認証</dt><dd><b>誰か</b>を確かめること</dd></div>
+      <div><dt>認可</dt><dd><b>何をしてよいか</b>を決めること</dd></div>
+    </dl>
+    <div class="callout"><b>🔒 この教材の通信は、すべてHTTPSが前提です。</b><br>HTTPSは、HTTPの会話を暗号化したものです。途中の盗み見は防げますが、<b>向こう側にいるのが誰かを、覚えておいてはくれません</b>。</div>
+    <p class="note">いま全部分からなくても大丈夫です。このあと1つずつ動かします。</p>
+  </div>
+
+  <div class="card date-card">
+    <b>📅 2026年12月時点の情報をもとにした学習用アプリです。</b>
+    <p class="note">全体像をつかむため、細かい仕組みは省いたり単純にしたりしています。登場するサービスや通信はすべて架空で、外部には何も送りません。実際の開発では、使うフレームワークの公式資料を確認してください。</p>
+  </div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section class="chapter" hidden>
+  <h2><span class="chip">第1章</span>どうやって、アリスだと覚えておく？</h2>
+
+  <div class="card">
+    <h3>1-1. ボブの4つの案を、マロリーとして試す</h3>
+    <p>HTTPが覚えてくれないなら、<b>リクエストのたびに、誰なのか分かるものを付けてもらう</b>しかありません。何を付けてもらえばよいでしょう？</p>
+    <div class="seg plans" role="group" aria-label="ボブの案">
+      <button type="button" data-plan="pw">案1：毎回パスワード</button>
+      <button type="button" data-plan="name">案2：名前を書く</button>
+      <button type="button" data-plan="seq">案3：連番の番号札</button>
+      <button type="button" data-plan="rnd">案4：でたらめな番号札</button>
+    </div>
+    <p id="planLead"></p>
+    <div class="pair">
+      <div><h4>毎回届くもの</h4><pre class="http" id="planReq"></pre></div>
+      <div><h4>ボブのアプリの判断</h4><pre class="http" id="planCode"></pre></div>
+    </div>
+    <div id="planLedger"></div>
+    <div class="attack">
+      <h4 class="mallory-c">😈 マロリーとして試す</h4>
+      <p id="planTry"></p>
+      <form class="row" id="planForm" autocomplete="off">
+        <label for="planIn" class="mono">Cookie:</label>
+        <input type="text" id="planIn" class="mono" spellcheck="false" autocapitalize="off">
+        <button type="submit" class="primary">送る</button>
+      </form>
+      <div class="row" id="planBtns"></div>
+      <div id="planOut" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>1-2. ログインとは、結局何だった？</h3>
+    <p>案4が、いまも広く使われている形です。<b>ブラウザには意味のない番号だけ</b>を渡し、「その番号は誰か」は<b>アプリの台帳</b>に書いておきます。</p>
+    <div class="three">
+      <div><small>最初に1回</small><b>① 確かめる</b><p>パスワードなどで、本人か確かめる</p></div>
+      <div><small>そのとき1回</small><b>② 覚えておく</b><p>台帳に「この番号はアリス」と書き、番号札を渡す</p></div>
+      <div><small>リクエストのたび</small><b>③ 思い出す</b><p>届いた番号札を台帳で引く</p></div>
+    </div>
+    <div class="callout"><b>ログインとは、「確かめた結果を覚えておき、毎回思い出せる状態」をつくること。</b><br>物ではなく<b>状態</b>なので、「もらう」とは言わないのです。アリスが実際にもらったのは、<b>番号札</b>でした。</div>
+    <dl class="terms">
+      <div><dt>番号札</dt><dd>正式には<b>セッションID</b>。Cookieに入れて運ぶ</dd></div>
+      <div><dt>台帳</dt><dd>正式には<b>セッションストア</b>。サーバーのメモリやデータベース、Redisなどに置く</dd></div>
+    </dl>
+    <details class="aside">
+      <summary>もっと知りたい人へ：Cookieは、忘れっぽいHTTPを補うために作られた</summary>
+      <p>Cookieの仕様書（RFC 6265）の題名は、そのまま「<b>HTTPの状態管理の仕組み</b>」です。ほぼステートレスなHTTPの上で、アプリが状態のあるやり取りを続けられるようにするもの、と説明されています。</p>
+      <p>同じ仕様書の8.4節では、情報そのものをCookieに書かず、<b>番号（セッションID）だけを入れてサーバー側で引く</b>方法が紹介されています。これが案4です。</p>
+      <p class="note">参考：<a href="https://www.rfc-editor.org/rfc/rfc6265#section-8.4" target="_blank" rel="noopener">RFC 6265 8.4節</a>（英語）。最初の標準は1997年の<a href="https://www.rfc-editor.org/rfc/rfc2109" target="_blank" rel="noopener">RFC 2109</a>です。現在、RFC 6265の改訂版も準備されています。</p>
+    </details>
+    <details class="aside">
+      <summary>もっと知りたい人へ：番号は、どれくらい「でたらめ」ならよい？</summary>
+      <p>OWASPの資料では、<b>64ビット以上</b>の推測しにくさが必要とされています。この教材の案4は、128ビットの乱数を使っています。</p>
+      <p>実際の開発で番号を自作する必要はありません。<b>フレームワークのセッション機能</b>が、安全な乱数で作ってくれます。</p>
+      <p class="note">参考：<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Session Management Cheat Sheet</a>（英語）</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="chapter" hidden>
+  <h2><span class="chip">第2章</span>ログインの全体を、1歩ずつ動かす</h2>
+
+  <div class="card">
+    <h3>2-1. ログインからログアウトまで</h3>
+    <div class="seg" role="group" aria-label="ログインの方法">
+      <button type="button" data-mode="pw">従来：パスワード</button>
+      <button type="button" data-mode="pk">最近：パスキー</button>
+    </div>
+    <p id="modeLead"></p>
+    <div class="callout" id="pkIntro" hidden><b>🗝️ パスキー＝パスワードの代わりに、「自分の鍵で書いたサイン」で本人だと示す方法</b><br>前もって登録したときに、アリスの端末が<b>2つで1組の鍵</b>を作ってあります。
+      <ul><li><b class="alice-c">秘密の鍵</b>：アリスだけが持つ。<b>サインを書く</b>ための鍵</li><li><b class="bob-c">公開鍵</b>：ボブに渡してある。<b>サインを確かめる</b>ための鍵</li></ul>
+      <small>この「サイン」を、正式には<b>署名</b>と呼びます。</small></div>
+    <div class="dots" id="dots" role="group" aria-label="ステップ"></div>
+    <div class="player">
+      <div class="stage" id="stage" aria-hidden="true"></div>
+      <div class="player-side">
+        <div class="step-body" id="stepBody" aria-live="polite"></div>
+        <div class="player-nav">
+          <button type="button" id="stepPrev">← 戻る</button>
+          <button type="button" id="stepNext" class="primary">次の一歩 →</button>
+        </div>
+      </div>
+    </div>
+    <h4>いま、誰が何を覚えている？</h4>
+    <div class="know" id="know"></div>
+    <details class="aside">
+      <summary>実際のHTTPと、アプリの処理を見る</summary>
+      <pre class="http" id="http"></pre>
+      <p class="note">URLや値は架空のもので、読みやすいように省略しています。「HTTP/1.1」とあるのは会話の形式のことで、実際にはHTTPSで暗号化して送ります。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>2-2. 誰が、何をもって判断している？</h3>
+    <div class="table-scroll">
+    <table class="data era">
+      <thead><tr><th>誰が</th><th>何を判断する？</th><th>何をもって？</th></tr></thead>
+      <tbody>
+        <tr><td><b>HTTP</b></td><td><b>何も判断しない</b></td><td>届けるだけ</td></tr>
+        <tr><td><b class="alice-c">ブラウザ</b></td><td>番号札を付けて送るか</td><td>送り先と、Cookieに書かれた条件</td></tr>
+        <tr><td rowspan="3"><b class="bob-c">ボブのアプリ</b></td><td>本人か（<b>認証</b>）</td><td>パスワードや、パスキーのサイン（署名）</td></tr>
+        <tr><td>ログイン中か</td><td>番号が台帳にあり、期限内か</td></tr>
+        <tr><td>見せてよいか（<b>認可</b>）</td><td>台帳の利用者と、注文の持ち主が同じか</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>ブラウザは「アリスかどうか」を知りません。条件に合えば、番号札を<b>機械的に付ける</b>だけです。ここが、次の章で狙われます。</p>
+  </div>
+
+  <div class="card">
+    <h3>確認クイズ：これは誰の仕事？</h3>
+    <div id="quiz2"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="chapter" hidden>
+  <h2><span class="chip">第3章</span>マロリーになる：番号札を狙う</h2>
+
+  <div class="card">
+    <p>番号札を持っている人は、<b>ボブからはアリスに見えます</b>。だからマロリーは、パスワードを破るより番号札を狙います。</p>
+    <h4>どの手口を試しますか？</h4>
+    <div class="roles" id="atkPick" role="group" aria-label="攻撃の種類"></div>
+  </div>
+
+  <div class="card">
+    <h3 id="atkTitle"></h3>
+    <p id="atkIntro"></p>
+    <p><b>ボブは、どうしていますか？</b></p>
+    <div class="seg" id="atkGuard" role="group" aria-label="ボブの対策"></div>
+    <pre class="http" id="atkCode"></pre>
+    <div class="row"><button type="button" class="primary" id="atkRun">マロリーとして攻撃する</button></div>
+    <ol class="atk" id="atkLog" aria-live="polite"></ol>
+    <div id="atkOut" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h3>4つの手口と、守り方</h3>
+    <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th>手口</th><th>守り方</th><th>考え方</th></tr></thead>
+      <tbody>
+        <tr><td><b>盗む</b></td><td>HttpOnly、入力をそのまま表示しない</td><td>番号札を、画面のプログラムに見せない</td></tr>
+        <tr><td><b>勝手に使わせる</b></td><td>SameSite、画面に埋め込む合言葉</td><td>「本人の番号札」と「本人の意思」は別</td></tr>
+        <tr><td><b>先に仕込む</b></td><td>ログイン時に番号を付け替える</td><td>確かめる前の番号を、信用しない</td></tr>
+        <tr><td><b>入口でだます</b></td><td>パスキー</td><td>人の目ではなく、仕組みで偽サイトを見分ける</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">⚠️ 試すのは、自分たちの開発環境だけにしましょう。実在のサービスで許可なく試すと、不正アクセスになるおそれがあります。</p>
+  </div>
+
+  <div class="card">
+    <h3>確認クイズ</h3>
+    <div id="quiz3"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="chapter" hidden>
+  <h2><span class="chip">第4章</span>ログインの終わり方と、これから</h2>
+
+  <div class="card">
+    <h3>4-1. ログアウトしたら、本当に終わる？</h3>
+    <p>アリスはログイン中です。ただし、<b class="mallory-c">マロリーが番号札の控えを持っています</b>。どの操作なら、マロリーを締め出せるでしょう？</p>
+    <div class="row" id="endBtns">
+      <button type="button" data-end="login">ログインした直後</button>
+      <button type="button" data-end="cookie">ブラウザのCookieだけ消す</button>
+      <button type="button" data-end="logout">台帳からも消す</button>
+      <button type="button" data-end="expire">30分放置（台帳の期限切れ）</button>
+    </div>
+    <div class="gates" id="endState" aria-live="polite"></div>
+    <div id="endOut" aria-live="polite"></div>
+    <p>ログイン状態の本体は、ブラウザではなく<b>ボブの台帳</b>にあります。だから、<b>終わらせる責任もボブ</b>にあります。</p>
+  </div>
+
+  <div class="card">
+    <h3>4-2. 従来のログイン、最近のログイン</h3>
+    <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th>入口</th><th>何で確かめる？</th><th>偽サイトにだまされると</th></tr></thead>
+      <tbody>
+        <tr><td><b>パスワード</b></td><td>知っていること</td><td>❌ 盗まれる</td></tr>
+        <tr><td><b>＋6桁の確認コード</b></td><td>知っていること＋持っているスマホ</td><td>⚠️ すぐに中継されると破られる</td></tr>
+        <tr><td><b>パスキー</b></td><td>端末などに保管した鍵＋顔や指紋、PIN</td><td>✅ 偽サイトでは鍵が使えない</td></tr>
+        <tr><td><b>別のサービスに任せる</b></td><td>任せ先が確かめた結果</td><td>任せ先の入口しだい</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout"><b>新しくなってきたのは、主に「① 確かめる」の部分です。</b><br>どの入口でも、その後はアプリが「② 覚えておく」「③ 思い出す」を続けます。</div>
+    <p class="note">「別のサービスに任せる」の仕組み（OAuthとOIDC）は、このシリーズの<a href="https://kubo-4ka.github.io/auth-lab/" target="_blank" rel="noopener">認証認可ラボ</a>で扱っています。</p>
+    <details class="aside">
+      <summary>もっと知りたい人へ：台帳を持たない方法もある（JWTなど）</summary>
+      <p>番号の代わりに、<b>「アリス・30分有効」と書いて署名した札</b>を渡す方法です。案2と似ていますが、署名があるので書き換えると見破れます。</p>
+      <div class="table-scroll">
+      <table class="data era">
+        <thead><tr><th></th><th>番号札＋台帳</th><th>署名つきの札</th></tr></thead>
+        <tbody>
+          <tr><td><b>思い出し方</b></td><td>台帳を引く</td><td>署名と期限を確かめる</td></tr>
+          <tr><td><b>得意なこと</b></td><td><b>すぐに無効にできる</b></td><td>台帳を引かずに、多くのサーバーで確かめられる</td></tr>
+          <tr><td><b>苦手なこと</b></td><td>台帳を共有する仕組みが要る</td><td>期限の前に無効にしにくい</td></tr>
+          <tr><td><b>盗まれたら</b></td><td colspan="2">どちらも、持っている人が使えてしまう</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>署名つきの札をすぐ無効にしたくなると、「無効にした札の一覧」が必要になり、結局は台帳に近づきます。<b>普通のWebアプリなら、まず番号札＋台帳で十分</b>です。</p>
+    </details>
+    <details class="aside">
+      <summary>もっと知りたい人へ：パスワードの「常識」も変わった</summary>
+      <p>米国の標準（NIST SP 800-63B-4）では、次のように定めています。</p>
+      <ul>
+        <li>パスワードだけでログインさせるなら、<b>15文字以上</b></li>
+        <li>「大文字と記号を混ぜる」などの組み合わせは<b>強制しない</b></li>
+        <li><b>定期的な変更を求めない</b>。漏れた証拠があるときは変えさせる</li>
+        <li>手で入力する確認コードは、<b>フィッシングに強い方法とは認めない</b></li>
+      </ul>
+      <p class="note">参考：<a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">NIST SP 800-63B-4</a>（英語）</p>
+    </details>
+    <details class="aside">
+      <summary>もっと知りたい人へ：盗まれても使えない番号札（DBSC）</summary>
+      <p>番号札の弱点は「持っている人が本人に見える」ことでした。<b>DBSC</b>は、番号札の期限を短くし、更新のたびに<b>端末の中の鍵</b>で証明させる仕組みです。番号札だけを盗んでも、すぐに使えなくなります。</p>
+      <p class="note">2026年にWindows版のChromeで一般提供が始まった、新しい仕組みです。対応していない環境では、普通のCookieとして動きます。参考：<a href="https://developer.chrome.com/docs/web-platform/device-bound-session-credentials" target="_blank" rel="noopener">Chromeの開発者向け資料</a>（英語）</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>4-3. ログイン中でも、もう一度確かめる</h3>
+    <p>台帳が教えてくれるのは「<b>さっき</b>確かめた人の番号札が届いた」ことだけです。<b>いま</b>画面の前にいるのが本人とは限りません。</p>
+    <p>そこで、パスワードの変更や支払いなど、取り返しのつきにくい操作の前には、<b>もう一度「① 確かめる」</b>をします。買い物サイトなどで、ログイン中なのにまたパスワードを聞かれるのは、このためです。</p>
+  </div>
+</section>
+
+<!-- ============================================================ まとめ -->
+<section class="chapter" hidden>
+  <h2><span class="chip">まとめ</span>今日、持ち帰ってほしいこと</h2>
+
+  <div class="card takeaway">
+    <p>ログインとは、<br><b>確かめて、覚えて、毎回思い出す</b>こと。<br>覚えているのはHTTPではなく、自分たちのアプリ。</p>
+  </div>
+
+  <div class="card">
+    <ol class="summary">
+      <li><b>HTTPは覚えていない</b>。だから、アプリが<b>番号札</b>（Cookieに入れたセッションID）を渡し、ブラウザに毎回付けてもらう。</li>
+      <li><b>「その番号は誰か」は、アプリの台帳にある</b>。ブラウザに書いた名前は信用しない。</li>
+      <li><b>番号札を持つ人は、本人に見える</b>。盗ませない、勝手に使わせない、先に仕込ませない。</li>
+      <li><b>ログアウトは、ブラウザのCookieを消すだけでは足りない</b>。台帳の番号も使えなくする。押し忘れに備えて、期限も決めておく。</li>
+      <li><b>入口は新しくなっても、覚えて思い出す仕事は残る</b>。「見せてよいか」の判断（認可）も、自分たちの仕事。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>自分のシステムで確かめるリスト</h3>
+    <ul class="checklist" id="checklist">
+      <li><label><input type="checkbox"> ログイン状態の台帳がどこにあるか、説明できる</label></li>
+      <li><label><input type="checkbox"> セッションIDのCookieに、Secure・HttpOnly・SameSiteが付いている</label></li>
+      <li><label><input type="checkbox"> ログインの前と後で、セッションIDが変わる</label></li>
+      <li><label><input type="checkbox"> ログアウトすると、控えておいた古いセッションIDも使えなくなる</label></li>
+      <li><label><input type="checkbox"> 使わないまま放置したログインが、期限で切れる</label></li>
+      <li><label><input type="checkbox"> 大事な操作の前に、もう一度本人か確かめている</label></li>
+    </ul>
+    <p class="note">Cookieは、ブラウザの開発者ツール（F12）の「アプリケーション」や「ストレージ」で見られます。チェックはこのブラウザの中だけに保存されます。</p>
+  </div>
+
+  <div class="card">
+    <h3>巻末1：公式の定義では、どう言っている？</h3>
+    <details class="aside">
+      <summary>RFCなどの一般的な定義（今日の言葉との対応）</summary>
+      <div class="table-scroll">
+      <table class="data era">
+        <thead><tr><th>今日の言葉</th><th>公式の資料では</th><th>出典</th></tr></thead>
+        <tbody>
+          <tr><td><b>HTTPは覚えていない</b></td><td>HTTPはステートレスなプロトコル。各リクエストは、単独で意味が分かる</td><td><a href="https://www.rfc-editor.org/rfc/rfc9110#section-3.3" target="_blank" rel="noopener">RFC 9110 3.3節</a></td></tr>
+          <tr><td><b>毎回パスワード</b>（案1）</td><td>HTTPが持つ認証の仕組みもステートレス。必要な情報は、毎回リクエストに入れる</td><td><a href="https://www.rfc-editor.org/rfc/rfc9110#section-16.4.2" target="_blank" rel="noopener">RFC 9110 16.4.2節</a>、<a href="https://www.rfc-editor.org/rfc/rfc7617" target="_blank" rel="noopener">RFC 7617</a></td></tr>
+          <tr><td><b>番号札</b></td><td>サーバーはセッションIDをCookieに入れ、届いた番号を手がかりに状態を引く</td><td><a href="https://www.rfc-editor.org/rfc/rfc6265#section-8.4" target="_blank" rel="noopener">RFC 6265 8.4節</a></td></tr>
+          <tr><td><b>ログインからログアウトまで</b></td><td>セッションは認証で始まり、終了の処理で終わる。両者を結ぶのは「セッションシークレット」</td><td><a href="https://pages.nist.gov/800-63-4/sp800-63.html" target="_blank" rel="noopener">NIST SP 800-63-4 用語集</a></td></tr>
+          <tr><td><b>番号札を持つ人は本人に見える</b></td><td>ログイン後のセッションIDは、いちばん強い認証の方法と、一時的に同じ重みを持つ</td><td><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP</a></td></tr>
+          <tr><td><b>勝手に使わせる</b></td><td>別のサイトがきっかけのリクエストにもCookieが付くと、攻撃者の望む操作に利用者の権限が使われる</td><td><a href="https://www.rfc-editor.org/rfc/rfc6265#section-8.2" target="_blank" rel="noopener">RFC 6265 8.2節</a></td></tr>
+          <tr><td><b>パスキー</b></td><td>公開鍵を使った、サイトごとに限定された資格情報で利用者を認証する</td><td><a href="https://www.w3.org/TR/webauthn-3/" target="_blank" rel="noopener">W3C WebAuthn Level 3</a></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">「公式の資料では」の欄は、原文（英語）の要点を日本語にまとめたものです。正確な文言は、出典で確認してください。</p>
+      <p>なお、<b>「ログイン」という言葉そのものは、ここに挙げたRFCでは定義されていません</b>。仕様にあるのは認証・Cookie・セッションといった部品で、それを組み合わせて「ログイン」にするのは、アプリの仕事です。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>巻末2：実際に起きたこと</h3>
+    <details class="aside">
+      <summary>番号札を盗まれた例と、入口で防げた例（2件）</summary>
+      <div class="incident">
+        <b>2022年12月　CircleCI</b><span class="tag bad">事故</span>
+        <p>社員のパソコンに入り込んだマルウェアが、<b>2要素認証を済ませた後のログイン状態</b>（セッションのCookie）を盗みました。攻撃者は離れた場所から社員になりすまし、顧客のデータが持ち出されました。</p>
+        <p class="learn"><b>今日の話では：</b>「① 確かめる」を強くしても、「② 覚えておく」の番号札を盗まれると破られます。</p>
+        <p class="note">出典：<a href="https://circleci.com/blog/jan-4-2023-incident-report/" target="_blank" rel="noopener">CircleCIの報告</a>（英語）</p>
+      </div>
+      <div class="incident">
+        <b>2022年7月　Cloudflare</b><span class="tag never">防げた</span>
+        <p>偽のログイン画面に、3人の社員がパスワードを入力してしまいました。しかし、ログインには<b>サイトの宛先まで確かめる物理キー</b>（パスキーと同じ系統の技術）が必要だったため、侵入されませんでした。</p>
+        <p class="learn"><b>今日の話では：</b>人がだまされても、仕組みが偽サイトを見分けました。第3章の「入口でだます」への守り方です。</p>
+        <p class="note">出典：<a href="https://blog.cloudflare.com/2022-07-sms-phishing-attacks/" target="_blank" rel="noopener">Cloudflareの報告</a>（英語）</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>巻末3：実装するとどうなる？</h3>
+    <details class="aside">
+      <summary>Springで作る場合の考え方とソースのイメージ</summary>
+      <p>今日の仕組みを、全部手で作る必要はありません。<b>多くはSpring Securityが最初からやってくれます</b>。大事なのは、どこまでが任せられて、どこからが自分たちの仕事かです。</p>
+      <div class="table-scroll">
+      <table class="data">
+        <thead><tr><th>今日の話</th><th>Springでは</th><th>自分たちの仕事</th></tr></thead>
+        <tbody>
+          <tr><td><b>番号札と台帳</b></td><td>サーバーのセッション機能が作る</td><td>サーバーが複数台なら、台帳の共有方法を決める</td></tr>
+          <tr><td><b>番号の付け替え</b></td><td>ログイン時に自動</td><td>無効にしない</td></tr>
+          <tr><td><b>合言葉（CSRF対策）</b></td><td>POSTなどで自動的に確かめる</td><td>理由なく切らない</td></tr>
+          <tr><td><b>ログアウト</b></td><td><code>POST /logout</code> で台帳から消す</td><td>ログアウトのボタンを置く</td></tr>
+          <tr><td><b>Cookieの条件と期限</b></td><td>設定ファイルで指定できる</td><td><b>値を決めて書く</b></td></tr>
+          <tr><td><b>見せてよいか（認可）</b></td><td>—</td><td><b>自分たちで書く</b></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div id="spring"></div>
+      <p class="note">Spring Security 7系の公式資料をもとにした、考え方をつかむための抜粋です（importなどは省略）。パスキーを使うには <code>spring-security-webauthn</code> の追加と、鍵の保存先の用意も必要です。実装するときは<a href="https://docs.spring.io/spring-security/reference/servlet/authentication/index.html" target="_blank" rel="noopener">公式資料</a>で、使う版の書き方を確認してください。</p>
+    </details>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="pager">
+  <button type="button" id="prevCh">← 前の章</button>
+  <span id="chPos"></span>
+  <button type="button" id="nextCh">次の章 →</button>
+</footer>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>進行役メモ — ログインラボ</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>try { var t = localStorage.getItem('loginlab-theme'); if (/^(light|middle|dark)$/.test(t)) document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand"><img src="icons/icon.svg" alt="" class="brand-icon" width="32" height="32"><div><h1>進行役メモ</h1><p class="sub">ログインラボ　本編50分＋アンケート10分</p></div></div>
+  <div class="clock"><span class="time" id="time">00:00</span><button type="button" class="primary" id="toggle">開始</button><button type="button" id="reset">0に戻す</button></div>
+</header>
+<div class="scroller" tabindex="-1"><main>
+<p id="plan" class="lead"></p>
+<div class="card warn"><h3>始まる前に</h3><ul>
+<li>この画面は手元の端末で開き、参加者には<a href="index.html">本編</a>だけを投影する。</li>
+<li>本編を一度開いておく（以後は通信が切れても動く）。</li>
+<li>第1章から第3章を、声に出して一度通す。ここが34分に収まれば、全体も収まりやすい。</li>
+</ul></div>
+<section class="card note-ch" data-min="6" data-name="第0章 場面設定">
+  <h3>第0章 場面設定<small>6分（0〜6分）</small></h3>
+  <p class="lead"><b>伝えること：</b>HTTPは、あなたを覚えていない。</p>
+  <ul><li>「許可をもらう、とは言う。ログインをもらう、とは言わない。では、ログインって何？」から始める。<b>ここで1〜2人に聞く</b>。答えは言わずに残す。</li><li>0-1は①→②の順に押す。「さっき名乗ったのに」と驚いてもらえれば成功。原因は、<b>ボブが結果を残していない</b>こと。第2章で「残す」と変わる、とつなげる。</li><li>用語5つは読み上げるだけ。「今は分からなくて大丈夫」と必ず添える。</li></ul><p class="note"><b>時間が押したら：</b>0-1の折り畳み（仕様書の話）は開かない。</p>
+</section>
+<section class="card note-ch" data-min="10" data-name="第1章 どうやって覚える？">
+  <h3>第1章 どうやって覚える？<small>10分（6〜16分）</small></h3>
+  <p class="lead"><b>伝えること：</b>ログインとは、確かめて、覚えて、毎回思い出すこと。</p>
+  <ul><li>案1から順に、<b>先に「これで大丈夫？」と会場に聞いてから</b>攻撃する。</li><li>案2が見せ場。Cookieは利用者が自由に書き換えられる、と体で分かってもらう。</li><li>案3と案4では、アリスの番号を「？？？？」で伏せてある。挑戦が終わったら「答え合わせ」で見せる。</li><li>案4の「10万回」のあと、「当てられないなら、マロリーは次に何をする？」と第3章への問いを残す。</li><li>1-2で第0章の問いに答える。アリスがもらったのは番号札、ログインは状態。</li></ul><p class="note"><b>時間が押したら：</b>案1は口頭で済ませ、案2→案3→案4だけ動かす。</p>
+</section>
+<section class="card note-ch" data-min="12" data-name="第2章 ログインの全体">
+  <h3>第2章 ログインの全体<small>12分（16〜28分）</small></h3>
+  <p class="lead"><b>伝えること：</b>判断しているのは、HTTPでもブラウザでもなく、自分たちのアプリ。</p>
+  <ul><li>パスワードの9手順をゆっくり進める（6分）。止まる所は<b>4（台帳に書く）</b>と<b>7（台帳を引く）</b>。</li><li>「誰が何を覚えている？」の欄で、HTTPがずっと「何も覚えていない」ことを指す。</li><li>パスキーは、先に青い枠の「<b>秘密の鍵で書いたサインを、公開鍵で確かめる</b>」を読む。そのあと✨の2〜5だけ見せ、<b>6からは「さっきと同じ」</b>と流す（3分）。</li><li>2-2の表とクイズで「誰が、何をもって」を確認する（3分）。</li></ul><p class="note"><b>時間が押したら：</b>パスキーは✨の説明を1つずつ短く。クイズは1問だけにする。</p>
+</section>
+<section class="card note-ch" data-min="12" data-name="第3章 マロリーになる">
+  <h3>第3章 マロリーになる<small>12分（28〜40分）</small></h3>
+  <p class="lead"><b>伝えること：</b>番号札を持つ人は、本人に見える。</p>
+  <ul><li>必ず見せるのは<b>1（盗む）</b>と<b>2（勝手に使わせる）</b>。3と4は残り時間で選ぶ。</li><li>毎回、弱い方で攻撃 → 「なぜ成功した？」と聞く → 対策に切り替えてもう一度。</li><li>2では「番号札はアリスのもの。でもアリスの意思？」と問いかける。</li><li>必ず伝える：実在のサービスで試すのは、許可がなければ不正アクセスになり得る。試すのは自分たちの開発環境だけ。</li></ul><p class="note"><b>時間が押したら：</b>手口は1と2だけにし、3と4は章末の表で紹介する。</p>
+</section>
+<section class="card note-ch" data-min="6" data-name="第4章 終わり方と、これから">
+  <h3>第4章 終わり方と、これから<small>6分（40〜46分）</small></h3>
+  <p class="lead"><b>伝えること：</b>終わらせる責任も、自分たちにある。</p>
+  <ul><li>4-1は「どれを押せばマロリーを締め出せる？」と予想してもらってから、<b>「Cookieだけ消す」</b>を押す。</li><li>4-2は、入口が新しくなっても番号札と台帳は残る、とだけ伝える。</li><li>JWTの話が出たら折り畳みを開く。出なければ触れない。</li></ul><p class="note"><b>時間が押したら：</b>4-3は読み上げるだけにする。</p>
+</section>
+<section class="card note-ch" data-min="4" data-name="まとめ">
+  <h3>まとめ<small>4分（46〜50分）</small></h3>
+  <p class="lead"><b>伝えること：</b>確かめて、覚えて、毎回思い出す。</p>
+  <ul><li>持ち帰りの一言を、声に出して読む。最初に聞いた人に「今なら、ログインって何ですか？」ともう一度聞くのもよい。</li><li>リストを1つだけ選び、「今週、自分のシステムで確かめてみてください」とお願いする。</li><li>巻末は、後で読んでもらう資料。</li><li>アンケートがある場合は別途案内する（本編の画面には出ない）。</li></ul>
+</section>
+<section class="card note-ch" data-min="10" data-name="アンケート">
+  <h3>アンケート<small>10分（50〜60分）</small></h3>
+  <p class="lead"><b>伝えること：</b>記入の時間を守る。</p>
+  <ul><li>記入中は話しかけない。質問は、書き終わった人から受ける。</li></ul>
+</section>
+<div class="card"><h3>想定質問</h3><details class="aside"><summary>CookieとセッションIDは同じもの？</summary><p>違います。Cookieは「入れ物」、セッションIDは「中身」の1つです。Cookieには、表示言語の設定など別の情報も入ります。</p></details><details class="aside"><summary>localStorageに入れてはいけない？</summary><p>セッションIDのような札を置くのは避けます。画面に不正なプログラムが入り込むと読まれるためです。HttpOnlyのCookieなら、プログラムからは読めません。</p></details><details class="aside"><summary>JWTのほうが新しくて良いのでは？</summary><p>新旧ではなく、向き不向きです。すぐに無効にしたいなら台帳、多くのサーバーで台帳なしに確かめたいなら署名つきの札が向いています。普通のWebアプリなら、まず台帳の方式で十分です。</p></details><details class="aside"><summary>ブラウザを閉じればログアウトになる？</summary><p>当てにできません。前回のタブを復元するときに、Cookieも残ることがあります。台帳側の期限と、ログアウトの操作で終わらせます。</p></details><details class="aside"><summary>サーバーが複数台あると、台帳はどうなる？</summary><p>どのサーバーからも引けるように、Redisやデータベースなどで共有します。同じ利用者を同じサーバーに振り分ける方法もあります。</p></details><details class="aside"><summary>SameSiteがあれば、合言葉（CSRFトークン）は不要？</summary><p>両方使うのが堅実です。SameSiteは同じ親ドメインの別サイトからの送信は止めず、GETで変更する作りだと、Laxでもすり抜けます。</p></details><details class="aside"><summary>パスキーの秘密の鍵は、端末から出ないの？</summary><p>ボブのアプリには送られません。ただし、同期型のパスキーは、AppleやGoogleなどの仕組みを通して、本人の別の端末にも同期されます。</p></details><details class="aside"><summary>スマホを変えたら、パスキーは？</summary><p>同期型なら新しい端末でも使えます。そうでなければ登録し直しです。失くしたときに本人をどう確かめ直すかは、アプリ側で決めておく必要があります。</p></details><details class="aside"><summary>「ログイン状態を保持する」にチェックすると？</summary><p>番号札や、それを出し直すための札の期限を長くします。便利な分、盗まれたときに使われる期間も長くなるので、大事な操作の前の再確認と組み合わせます。</p></details><details class="aside"><summary>OAuthやOIDCとはどう違う？</summary><p>OIDCは「① 確かめる」を別のサービスに任せる方法です。任せたあとの「② 覚えておく」「③ 思い出す」は、今日の話のままです。</p></details><details class="aside"><summary>答えられない質問が来たら？</summary><p>「良い質問なので、調べて後日共有します」で大丈夫です。</p></details></div>
+</main></div>
+<script src="js/presenter.js"></script>
+</body>
+</html>
