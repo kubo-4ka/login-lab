@@ -226,12 +226,20 @@
     },
   };
 
+  // セレクタに当たる要素のうち、枠で囲むもの。閉じた折り畳みの中は、見えなくても位置を持つので除く。
+  // 折り畳みの中と外の両方に当たったら、本文（外）だけを囲む
+  function targets(sel) {
+    const fold = (el) => { const d = el.parentElement && el.parentElement.closest('details'); return d && !el.closest('summary') ? d : null; };
+    const shut = (el) => { for (let d = fold(el); d; d = fold(d)) if (!d.open) return true; return false; };
+    const seen = [...document.querySelectorAll(sel)].filter((el) => { const c = el.getBoundingClientRect(); return (c.width || c.height) && !shut(el); });
+    const body = seen.filter((el) => !fold(el));
+    return body.length ? body : seen;
+  }
   // セレクタに当たる要素全体を囲む四角（スクロール領域の中での位置）
   function rectOf(sel) {
     let r = null;
-    document.querySelectorAll(sel).forEach((el) => {
+    targets(sel).forEach((el) => {
       const c = el.getBoundingClientRect();
-      if (!c.width && !c.height) return;
       r = r ? { l: Math.min(r.l, c.left), t: Math.min(r.t, c.top), r: Math.max(r.r, c.right), b: Math.max(r.b, c.bottom) } : { l: c.left, t: c.top, r: c.right, b: c.bottom };
     });
     if (!r) return null;
@@ -285,7 +293,7 @@
     if (cfg.zoom && ZOOM_OK && !fits(sel)) setZoom(clamp(zoom * (view.height - 44) / rectOf(sel).height, isNarrow() ? 0.85 : 0.7, zoom));
     drawRing(); reveal(sel, 0);
     // 狭い画面で入りきらないときの案内
-    const cut = !fits(sel) || [...document.querySelectorAll(sel)].some((el) => { const t = el.closest('.table-scroll') || el.querySelector('.table-scroll'); return t && t.scrollWidth > t.clientWidth + 4; });
+    const cut = !fits(sel) || targets(sel).some((el) => { const t = el.closest('.table-scroll') || el.querySelector('.table-scroll'); return t && t.scrollWidth > t.clientWidth + 4; });
     $('lecBar').classList.toggle('cut', cut);
   }
   // セクション全体で見やすい倍率を決める（説明のたびに倍率が変わると見づらいため）

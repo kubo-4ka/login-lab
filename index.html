@@ -87,11 +87,12 @@
     <div id="chatEnd" aria-live="polite"></div>
     <details class="aside">
       <summary>もっと知りたい人へ：仕様書にはどう書いてある？</summary>
-      <p>HTTPの仕様書（RFC 9110）は、HTTPをこう定めています。</p>
+      <p>HTTP（HyperText Transfer Protocol）の仕様書（RFC 9110。RFC は Request for Comments、インターネットの技術を定めた公開文書）は、HTTPをこう定めています。</p>
       <blockquote>HTTP is defined as a stateless protocol<cite><a href="https://www.rfc-editor.org/rfc/rfc9110#section-3.3" target="_blank" rel="noopener">RFC 9110 3.3節</a></cite></blockquote>
       <p><b>ステートレス</b>＝状態を持たない。1つ1つのリクエストは、<b>それだけを見て意味が分かる</b>ように作る、という意味です。</p>
       <p>同じ節では、同じ接続で届いた2つのリクエストでも、原則として<b>同じ相手からだと決めつけてはいけない</b>、とも定めています。</p>
       <p class="note">不便に見えますが、長所でもあります。どのサーバーが受け取っても返事ができるので、台数を増やして分担しやすくなります。</p>
+      <p class="note">実際の会話では、「ログインしたい」は <code>POST /login</code>、「注文を見たい」は <code>GET /orders</code> のように書きます。返事には番号が付き、「どうぞ」は <b>200 OK</b>、「どなたですか？」は <b>401</b> です。</p>
     </details>
   </div>
 
@@ -105,12 +106,12 @@
       <div><dt>認可</dt><dd><b>何をしてよいか</b>を決めること</dd></div>
     </dl>
     <div class="callout"><b>🔒 この教材の通信は、すべてHTTPSが前提です。</b><br>HTTPSは、HTTPの会話を暗号化したものです。途中の盗み見は防げますが、<b>向こう側にいるのが誰かを、覚えておいてはくれません</b>。</div>
-    <p class="note">いま全部分からなくても大丈夫です。このあと1つずつ動かします。</p>
+    <p class="note">いま全部分からなくても大丈夫です。このあと1つずつ動かします。本文は、この言葉と、ふだんの言葉で説明します。ほかの言葉が必要なときは、その場で説明します。「もっと知りたい人へ」には専門の言葉も出ますが、<b>開かなくても話はつながります</b>。</p>
   </div>
 
   <div class="card date-card" data-lec="date">
     <b>📅 2026年12月時点の情報をもとにした学習用アプリです。</b>
-    <p class="note">全体像をつかむため、細かい仕組みは省いたり単純にしたりしています。登場するサービスや通信はすべて架空で、外部には何も送りません。実際の開発では、使うフレームワークの公式資料を確認してください。</p>
+    <p class="note">全体像をつかむため、細かい仕組みは省いたり単純にしたりしています。登場するサービスや通信はすべて架空で、外部には何も送りません。実際の開発では、使う製品や部品の公式資料を確認してください。</p>
   </div>
 </section>
 
@@ -155,10 +156,6 @@
       <div><small>リクエストのたび</small><b>③ 思い出す</b><p>届いた番号札を台帳で引く</p></div>
     </div>
     <div class="callout"><b>ログインとは、「確かめた結果を覚えておき、毎回思い出せる状態」をつくること。</b><br>物ではなく<b>状態</b>なので、「もらう」とは言わないのです。アリスが実際にもらったのは、<b>番号札</b>でした。</div>
-    <dl class="terms">
-      <div><dt>番号札</dt><dd>正式には<b>セッションID</b>。Cookieに入れて運ぶ</dd></div>
-      <div><dt>台帳</dt><dd>正式には<b>セッションストア</b>。サーバーのメモリやデータベース、Redisなどに置く</dd></div>
-    </dl>
     <details class="aside">
       <summary>もっと知りたい人へ：Cookieは、忘れっぽいHTTPを補うために作られた</summary>
       <p>Cookieの仕様書（RFC 6265）の題名は、そのまま「<b>HTTPの状態管理の仕組み</b>」です。ほぼステートレスなHTTPの上で、アプリが状態のあるやり取りを続けられるようにするもの、と説明されています。</p>
@@ -169,7 +166,14 @@
       <summary>もっと知りたい人へ：番号は、どれくらい「でたらめ」ならよい？</summary>
       <p>OWASPの資料では、<b>64ビット以上</b>の推測しにくさが必要とされています。この教材の案4は、128ビットの乱数を使っています。</p>
       <p>実際の開発で番号を自作する必要はありません。<b>フレームワークのセッション機能</b>が、安全な乱数で作ってくれます。</p>
-      <p class="note">参考：<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Session Management Cheat Sheet</a>（英語）</p>
+      <p class="note">参考：<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Session Management Cheat Sheet</a>（英語）。OWASP は Open Worldwide Application Security Project、Webアプリの安全を考える国際的な団体です。<b>フレームワーク</b>は、アプリ開発の土台になる部品のことです。</p>
+    </details>
+    <details class="aside">
+      <summary>もっと知りたい人へ：番号札と台帳の、正式な名前</summary>
+      <ul>
+        <li><b>番号札</b>：正式には<b>セッションID</b>（Session Identifier）。Cookieに入れて運びます</li>
+        <li><b>台帳</b>：正式には<b>セッションストア</b>。サーバーのメモリや、<b>データベース</b>（データをまとめて保管する仕組み）、Redis（よく使われる製品の名前）などに置きます</li>
+      </ul>
     </details>
   </div>
 </section>
@@ -202,9 +206,15 @@
     <h4>いま、誰が何を覚えている？</h4>
     <div class="know" id="know"></div>
     <details class="aside">
-      <summary>実際のHTTPと、アプリの処理を見る</summary>
+      <summary>もっと知りたい人へ：実際のHTTPと、アプリの処理を見る</summary>
       <pre class="http" id="http"></pre>
       <p class="note">URLや値は架空のもので、読みやすいように省略しています。「HTTP/1.1」とあるのは会話の形式のことで、実際にはHTTPSで暗号化して送ります。</p>
+      <ul>
+        <li><b>ハッシュ</b>：データを元に戻せない短い値に変える計算と、その結果の値。パスワードの保管に使います</li>
+        <li><b>チャレンジ</b>：「これにサインして」と渡す、毎回変わる文字列</li>
+        <li><b>WebAuthn</b>（Web Authentication）：ブラウザでパスキーを使うための標準</li>
+        <li><b>PIN</b>（Personal Identification Number）：端末のロックを外す暗証番号</li>
+      </ul>
     </details>
   </div>
 
@@ -250,6 +260,10 @@
     <div class="row"><button type="button" class="primary" id="atkRun">マロリーとして攻撃する</button></div>
     <ol class="atk" id="atkLog" aria-live="polite"></ol>
     <div id="atkOut" aria-live="polite"></div>
+    <details class="aside">
+      <summary>もっと知りたい人へ：この手口の正式な名前と、実際の設定</summary>
+      <div id="atkMore"></div>
+    </details>
   </div>
 
   <div class="card" data-lec="ways">
@@ -258,8 +272,8 @@
     <table class="data">
       <thead><tr><th>手口</th><th>守り方</th><th>考え方</th></tr></thead>
       <tbody>
-        <tr><td><b>盗む</b></td><td>HttpOnly、入力をそのまま表示しない</td><td>番号札を、画面のプログラムに見せない</td></tr>
-        <tr><td><b>勝手に使わせる</b></td><td>SameSite、画面に埋め込む合言葉</td><td>「本人の番号札」と「本人の意思」は別</td></tr>
+        <tr><td><b>盗む</b></td><td>画面のプログラムに見せない設定にする。入力をそのまま表示しない</td><td>番号札は、見せなくてよい相手には見せない</td></tr>
+        <tr><td><b>勝手に使わせる</b></td><td>別のサイトからは付けない設定にする。画面に埋め込んだ合言葉も確かめる</td><td>「本人の番号札」と「本人の意思」は別</td></tr>
         <tr><td><b>先に仕込む</b></td><td>ログイン時に番号を付け替える</td><td>確かめる前の番号を、信用しない</td></tr>
         <tr><td><b>入口でだます</b></td><td>パスキー</td><td>人の目ではなく、仕組みで偽サイトを見分ける</td></tr>
       </tbody>
@@ -300,16 +314,16 @@
       <tbody>
         <tr><td><b>パスワード</b></td><td>知っていること</td><td>❌ 盗まれる</td></tr>
         <tr><td><b>＋6桁の確認コード</b></td><td>知っていること＋持っているスマホ</td><td>⚠️ すぐに中継されると破られる</td></tr>
-        <tr><td><b>パスキー</b></td><td>端末などに保管した鍵＋顔や指紋、PIN</td><td>✅ 偽サイトでは鍵が使えない</td></tr>
+        <tr><td><b>パスキー</b></td><td>端末などに保管した鍵＋顔や指紋、暗証番号</td><td>✅ 偽サイトでは鍵が使えない</td></tr>
         <tr><td><b>別のサービスに任せる</b></td><td>任せ先が確かめた結果</td><td>任せ先の入口しだい</td></tr>
       </tbody>
     </table>
     </div>
     <div class="callout"><b>新しくなってきたのは、主に「① 確かめる」の部分です。</b><br>どの入口でも、その後はアプリが「② 覚えておく」「③ 思い出す」を続けます。</div>
-    <p class="note">「別のサービスに任せる」の仕組み（OAuthとOIDC）は、このシリーズの<a href="https://kubo-4ka.github.io/auth-lab/" target="_blank" rel="noopener">認証認可ラボ</a>で扱っています。</p>
+    <p class="note">「別のサービスに任せる」の仕組みは、このシリーズの<a href="https://kubo-4ka.github.io/auth-lab/" target="_blank" rel="noopener">認証認可ラボ</a>で扱っています。</p>
     <details class="aside">
       <summary>もっと知りたい人へ：台帳を持たない方法もある（JWTなど）</summary>
-      <p>番号の代わりに、<b>「アリス・30分有効」と書いて署名した札</b>を渡す方法です。案2と似ていますが、署名があるので書き換えると見破れます。</p>
+      <p>番号の代わりに、<b>「アリス・30分有効」と書いて署名した札</b>を渡す方法です。案2と似ていますが、署名があるので書き換えると見破れます。<b>JWT</b>（JSON Web Token）という形式が有名です。</p>
       <div class="table-scroll">
       <table class="data era">
         <thead><tr><th></th><th>番号札＋台帳</th><th>署名つきの札</th></tr></thead>
@@ -325,19 +339,26 @@
     </details>
     <details class="aside">
       <summary>もっと知りたい人へ：パスワードの「常識」も変わった</summary>
-      <p>米国の標準（NIST SP 800-63B-4）では、次のように定めています。</p>
+      <p>米国の標準（NIST SP 800-63B-4。NIST は National Institute of Standards and Technology、米国国立標準技術研究所）では、次のように定めています。</p>
       <ul>
         <li>パスワードだけでログインさせるなら、<b>15文字以上</b></li>
         <li>「大文字と記号を混ぜる」などの組み合わせは<b>強制しない</b></li>
         <li><b>定期的な変更を求めない</b>。漏れた証拠があるときは変えさせる</li>
-        <li>手で入力する確認コードは、<b>フィッシングに強い方法とは認めない</b></li>
+        <li>手で入力する確認コードは、<b>フィッシング（偽サイトなどでだまし取る手口）に強い方法とは認めない</b></li>
       </ul>
       <p class="note">参考：<a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">NIST SP 800-63B-4</a>（英語）</p>
     </details>
     <details class="aside">
       <summary>もっと知りたい人へ：盗まれても使えない番号札（DBSC）</summary>
-      <p>番号札の弱点は「持っている人が本人に見える」ことでした。<b>DBSC</b>は、番号札の期限を短くし、更新のたびに<b>端末の中の鍵</b>で証明させる仕組みです。番号札だけを盗んでも、すぐに使えなくなります。</p>
+      <p>番号札の弱点は「持っている人が本人に見える」ことでした。<b>DBSC</b>（Device Bound Session Credentials）は、番号札の期限を短くし、更新のたびに<b>端末の中の鍵</b>で証明させる仕組みです。番号札だけを盗んでも、すぐに使えなくなります。</p>
       <p class="note">2026年にWindows版のChromeで一般提供が始まった、新しい仕組みです。対応していない環境では、普通のCookieとして動きます。参考：<a href="https://developer.chrome.com/docs/web-platform/device-bound-session-credentials" target="_blank" rel="noopener">Chromeの開発者向け資料</a>（英語）</p>
+    </details>
+    <details class="aside">
+      <summary>もっと知りたい人へ：ログインの入口の、正式な名前</summary>
+      <ul>
+        <li><b>2要素認証</b>（Two-Factor Authentication、2FA）：パスワードと確認コードのように、種類の違う2つで確かめること</li>
+        <li><b>OAuth</b>（Open Authorization）と <b>OIDC</b>（OpenID Connect）：「別のサービスに任せる」で使われる仕組み</li>
+      </ul>
     </details>
   </div>
 
@@ -358,7 +379,7 @@
 
   <div class="card" data-lec="summary">
     <ol class="summary">
-      <li><b>HTTPは覚えていない</b>。だから、アプリが<b>番号札</b>（Cookieに入れたセッションID）を渡し、ブラウザに毎回付けてもらう。</li>
+      <li><b>HTTPは覚えていない</b>。だから、アプリが<b>番号札</b>（Cookieに入れた、でたらめな番号）を渡し、ブラウザに毎回付けてもらう。</li>
       <li><b>「その番号は誰か」は、アプリの台帳にある</b>。ブラウザに書いた名前は信用しない。</li>
       <li><b>番号札を持つ人は、本人に見える</b>。盗ませない、勝手に使わせない、先に仕込ませない。</li>
       <li><b>ログアウトは、ブラウザのCookieを消すだけでは足りない</b>。台帳の番号も使えなくする。押し忘れに備えて、期限も決めておく。</li>
@@ -370,19 +391,28 @@
     <h3>自分のシステムで確かめるリスト</h3>
     <ul class="checklist" id="checklist">
       <li><label><input type="checkbox"> ログイン状態の台帳がどこにあるか、説明できる</label></li>
-      <li><label><input type="checkbox"> セッションIDのCookieに、Secure・HttpOnly・SameSiteが付いている</label></li>
-      <li><label><input type="checkbox"> ログインの前と後で、セッションIDが変わる</label></li>
-      <li><label><input type="checkbox"> ログアウトすると、控えておいた古いセッションIDも使えなくなる</label></li>
+      <li><label><input type="checkbox"> 番号札のCookieに、3つの設定が付いている（HTTPSのときだけ送る・画面のプログラムに見せない・別のサイトからの送信には付けない）</label></li>
+      <li><label><input type="checkbox"> ログインの前と後で、番号札の番号が変わる</label></li>
+      <li><label><input type="checkbox"> ログアウトすると、控えておいた古い番号札も使えなくなる</label></li>
       <li><label><input type="checkbox"> 使わないまま放置したログインが、期限で切れる</label></li>
       <li><label><input type="checkbox"> 大事な操作の前に、もう一度本人か確かめている</label></li>
     </ul>
-    <p class="note">Cookieは、ブラウザの開発者ツール（F12）の「アプリケーション」や「ストレージ」で見られます。チェックはこのブラウザの中だけに保存されます。</p>
+    <p class="note">Cookieは、ブラウザの「開発者ツール」という画面（パソコンなら F12 キー）の「アプリケーション」や「ストレージ」で見られます。チェックはこのブラウザの中だけに保存されます。</p>
+    <details class="aside">
+      <summary>もっと知りたい人へ：画面や設定で探すときの言葉</summary>
+      <ul>
+        <li><b>セッションID</b>：番号札の番号</li>
+        <li><b>Secure</b>：HTTPSのときだけ送る</li>
+        <li><b>HttpOnly</b>：画面のプログラムに見せない</li>
+        <li><b>SameSite</b>：別のサイトからの送信に付けるかを決める。<code>Lax</code> か <code>Strict</code> なら、別のサイトから勝手に送られる「退会する」のような操作には付きません</li>
+      </ul>
+    </details>
   </div>
 
   <div class="card" data-lec="def">
     <h3>巻末1：公式の定義では、どう言っている？</h3>
     <details class="aside">
-      <summary>RFCなどの一般的な定義（今日の言葉との対応）</summary>
+      <summary>もっと知りたい人へ：公式の資料での定義（今日の言葉との対応）</summary>
       <div class="table-scroll">
       <table class="data era">
         <thead><tr><th>今日の言葉</th><th>公式の資料では</th><th>出典</th></tr></thead>
@@ -405,7 +435,7 @@
   <div class="card" data-lec="inc">
     <h3>巻末2：実際に起きたこと</h3>
     <details class="aside">
-      <summary>番号札を盗まれた例と、入口で防げた例（2件）</summary>
+      <summary>もっと知りたい人へ：番号札を盗まれた例と、入口で防げた例（2件）</summary>
       <div class="incident">
         <b>2022年12月　CircleCI</b><span class="tag bad">事故</span>
         <p>社員のパソコンに入り込んだマルウェアが、<b>2要素認証を済ませた後のログイン状態</b>（セッションのCookie）を盗みました。攻撃者は離れた場所から社員になりすまし、顧客のデータが持ち出されました。</p>
@@ -424,7 +454,7 @@
   <div class="card" data-lec="spr">
     <h3>巻末3：実装するとどうなる？</h3>
     <details class="aside">
-      <summary>Springで作る場合の考え方とソースのイメージ</summary>
+      <summary>もっと知りたい人へ：Springで作る場合の考え方とソースのイメージ</summary>
       <p>今日の仕組みを、全部手で作る必要はありません。<b>多くはSpring Securityが最初からやってくれます</b>。大事なのは、どこまでが任せられて、どこからが自分たちの仕事かです。</p>
       <div class="table-scroll">
       <table class="data">
@@ -432,7 +462,7 @@
         <tbody>
           <tr><td><b>番号札と台帳</b></td><td>サーバーのセッション機能が作る</td><td>サーバーが複数台なら、台帳の共有方法を決める</td></tr>
           <tr><td><b>番号の付け替え</b></td><td>ログイン時に自動</td><td>無効にしない</td></tr>
-          <tr><td><b>合言葉（CSRF対策）</b></td><td>POSTなどで自動的に確かめる</td><td>理由なく切らない</td></tr>
+          <tr><td><b>合言葉</b>（CSRF対策。CSRF は Cross-Site Request Forgery）</td><td>POSTなどで自動的に確かめる</td><td>理由なく切らない</td></tr>
           <tr><td><b>ログアウト</b></td><td><code>POST /logout</code> で台帳から消す</td><td>ログアウトのボタンを置く</td></tr>
           <tr><td><b>Cookieの条件と期限</b></td><td>設定ファイルで指定できる</td><td><b>値を決めて書く</b></td></tr>
           <tr><td><b>見せてよいか（認可）</b></td><td>—</td><td><b>自分たちで書く</b></td></tr>
